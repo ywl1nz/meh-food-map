@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="zh-TW">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>☆小羊ㄉ超級美味地圖☆｜⋆˚꩜｡完全是天堂呀～</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65" crossorigin="anonymous">
+    
+    <style>
+      :root {
+        --coquette-bg: #fdf6f2;
+        --coquette-pink: #dfa2a7;
+        --coquette-pink-dark: #c98288;
+        --coquette-text: #6b4f4f;
+        --coquette-card: #fffdfb;
+        --coquette-border: #f1dadb;
+      }
+
+      body {
+        background-color: var(--coquette-bg);
+        color: var(--coquette-text);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", sans-serif;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      /* 1. 導覽列：法式玫瑰粉底色 + 溫柔白字 */
+      .navbar-coquette {
+        background-color: var(--coquette-pink) !important;
+        box-shadow: 0 4px 15px rgba(223, 162, 167, 0.25);
+      }
+      .navbar-coquette .navbar-brand,
+      .navbar-coquette .nav-link {
+        color: #ffffff !important;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+      }
+      .navbar-coquette .nav-link:hover {
+        color: #fff0f2 !important;
+        text-decoration: underline;
+      }
+
+      /* 輪播圖設定 */
+      .carousel-item img {
+        height: 430px;
+        object-fit: cover;
+      }
+      .carousel-caption-coquette {
+        background: rgba(107, 79, 79, 0.65);
+        backdrop-filter: blur(4px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+      }
+
+      /* 區塊內距 */
+      section {
+        padding: 65px 0;
+      }
+
+      /* 標題裝飾 */
+      .section-title {
+        color: var(--coquette-text);
+        font-weight: 700;
+        letter-spacing: 1px;
+      }
+      .title-line {
+        width: 60px;
+        height: 2px;
+        background-color: var(--coquette-pink);
+        margin: 12px auto 25px auto;
+      }
+
+      /* 3. 卡片：蕾絲框感珍珠白 + 柔和粉邊框 */
+      .card-coquette {
+        background-color: var(--coquette-card);
+        border: 1.5px solid var(--coquette-border) !important;
+        border-radius: 16px;
+        box-shadow: 0 6px 18px rgba(223, 162, 167, 0.12);
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+      }
+      .card-coquette:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 12px 24px rgba(223, 162, 167, 0.22);
+      }
+      .card-coquette .card-img-top {
+        border-top-left-radius: 14px;
+        border-top-right-radius: 14px;
+      }
+
+      /* 標籤小泡泡 */
+      .badge-coquette {
+        background-color: #f7dede !important;
+        color: #9c5c62 !important;
+        font-weight: 600;
+      }
+
+      /* 浪漫玫瑰粉按鈕 */
+      .btn-coquette {
+        background-color: var(--coquette-pink);
+        color: #ffffff;
+        border-radius: 25px;
+        border: none;
+        padding: 8px 20px;
+        font-weight: 600;
+        transition: all 0.2s;
+      }
+      .btn-coquette:hover {
+        background-color: var(--coquette-pink-dark);
+        color: #ffffff;
+      }
+      .btn-coquette-outline {
+        border: 1.5px solid var(--coquette-pink);
+        color: var(--coquette-pink-dark);
+        border-radius: 20px;
+        background: transparent;
+      }
+      .btn-coquette-outline:hover {
+        background-color: var(--coquette-pink);
+        color: #ffffff;
+      }
+
+      /* 4. 手風琴折疊清單美化 */
+      .accordion-item {
+        border: 1.5px solid var(--coquette-border) !important;
+        border-radius: 12px !important;
+        overflow: hidden;
+        margin-bottom: 12px;
+      }
+      .accordion-button {
+        background-color: #fff9f7;
+        color: var(--coquette-text);
+        font-weight: 600;
+      }
+      .accordion-button:not(.collapsed) {
+        background-color: #fbeef0;
+        color: #9c5c62;
+        box-shadow: none;
+      }
+
+      /* 頁尾 */
+      footer {
+        background-color: #eedcd5;
+        color: #7d5e5e;
+      }
+    </style>
+  </head>
+  <body>
+
+    <nav class="navbar navbar-expand navbar-coquette sticky-top">
+      <div class="container">
+        <a class="navbar-brand" href="#">୨୧ 🍴跟著小羊一起咪西咪西🍴 ୨୧</a>
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="#cards">天堂美食</a></li>
+          <li class="nav-item"><a class="nav-link" href="#faq">一定記得</a></li>
+          <li class="nav-item"><a class="nav-link" href="#recommend">私房投稿</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- 2. Carousel 輪播大圖 -->
+    <div id="lambCarousel" class="carousel slide" data-bs-ride="carousel">
+      <div class="carousel-inner">
+        <div class="carousel-item active">
+          <img src="images/pic6.jpg" class="d-block w-100" alt="漂亮椪糖蛋糕">
+          <div class="carousel-caption d-none d-md-block carousel-caption-coquette rounded-4 p-3">
+            <h4 class="fw-bold">୨୧ 貳參咖啡｜治癒系椪糖蛋糕 ୨୧</h4>
+            <p class="mb-0">⋆˚꩜｡下午茶好去處！甜蜜的幸福滋味～</p>
+          </div>
+        </div>
+        <div class="carousel-item">
+          <img src="images/pic2.jpg" class="d-block w-100" alt="香噴噴松阪豬炒飯">
+          <div class="carousel-caption d-none d-md-block carousel-caption-coquette rounded-4 p-3">
+            <h4 class="fw-bold">୨୧ 一晚｜清爽系松阪豬炒飯 ୨୧</h4>
+            <p class="mb-0">青菜人狂喜！超大盆季節炒時蔬，配上粒粒分明松阪豬炒飯</p>
+          </div>
+        </div>
+        <div class="carousel-item">
+          <img src="images/Pic7.jpg" class="d-block w-100" alt="世．最．美 昭和餐酒館">
+          <div class="carousel-caption d-none d-md-block carousel-caption-coquette rounded-4 p-3">
+            <h4 class="fw-bold">୨୧ 東京。烟火気｜昭和氛圍餐酒 ୨୧</h4>
+            <p class="mb-0">真的要吃起司蜂蜜生火腿薄餅！！！</p>
+          </div>
+        </div>
+      </div>
+      <button class="carousel-control-prev" type="button" data-bs-target="#lambCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon"></span>
+      </button>
+      <button class="carousel-control-next" type="button" data-bs-target="#lambCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon"></span>
+      </button>
+    </div>
+
+    <section id="cards">
+      <div class="container">
+        <div class="text-center mb-5">
+          <h2 class="section-title">୨୧ 小羊の天堂清單 ୨୧</h2>
+          <div class="title-line"></div>
+          <p class="text-muted">求求你悶一定要去吃...</p>
+        </div>
+        
+        <div class="mb-5">
+      <h3 class="fw-bold mb-4" style="color: var(--coquette-pink-dark);">
+        📍 新竹
+      </h3>
+      <div class="row g-4">
+        <div class="col-12 col-md-6">
+          <div class="card card-coquette h-100">
+            <img src="images/pic2.jpg" class="card-img-top" style="height: 250px; object-fit: cover;" alt="松阪豬炒飯">
+            <div class="card-body d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge badge-coquette">新竹東區</span>
+                <span style="color: #c98288;" class="fw-bold">⭐ 4.3</span>
+              </div>
+              <h5 class="card-title fw-bold">一晚</h5>
+              <p class="card-text text-muted small">松阪豬炒飯是最知名的，是清爽類型的炒飯！季節炒時蔬超、大、盆，還只要100元，青菜人狂喜！！！</p>
+              <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center" style="border-color: #f7e6e7 !important;">
+                <small style="color: #8c6e6e;">均消：NT$ 200-400</small>
+                <a href="https://share.google/CfxCu8d9oYXNymuUV" target="_blank" class="btn btn-sm btn-coquette-outline">Google 地圖 📍</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <div class="card card-coquette h-100">
+            <img src="images/pic3.jpg" class="card-img-top" style="height: 250px; object-fit: cover;" alt="灰常好吃的椪糖蛋糕">
+            <div class="card-body d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge badge-coquette">新竹東區</span>
+                <span style="color: #c98288;" class="fw-bold">⭐ 4.5</span>
+              </div>
+              <h5 class="card-title fw-bold">貳參咖啡（二店）</h5>
+              <p class="card-text text-muted small">蛋糕會隨季節更換，但也有常駐的椪糖蛋糕～蛋糕份量兩人分剛剛好（也可能因為太好吃所以吃不夠哈哈哈哈），因廖咖啡和鮮奶茶也都很順口窩！！！</p>
+              <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center" style="border-color: #f7e6e7 !important;">
+                <small style="color: #8c6e6e;">均消：NT$ 200-400</small>
+                <a href="https://share.google/5V0UDVQm4o3AcwSoB" target="_blank" class="btn btn-sm btn-coquette-outline">Google 地圖 📍</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+<div>
+      <h3 class="fw-bold mb-4" style="color: var(--coquette-pink-dark);">
+        📍 台北
+      </h3>
+      <div class="row g-4">
+        <div class="col-12 col-md-6">
+          <div class="card card-coquette h-100">
+            <img src="images/pic4.jpg" class="card-img-top" style="height: 250px; object-fit: cover;" alt="老皮嫩肉值得一吃">
+            <div class="card-body d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge badge-coquette">台北中山</span>
+                <span style="color: #c98288;" class="fw-bold">⭐ 4.3</span>
+              </div>
+              <h5 class="card-title fw-bold">有有1969</h5>
+              <p class="card-text text-muted small">一家很有煙火氣的熱炒店喔～餐廳內布置很溫馨，料理也都非常不錯！必點老皮嫩肉和滷肉飯，一吃就愛上＜３</p>
+              <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center" style="border-color: #f7e6e7 !important;">
+                <small style="color: #8c6e6e;">均消：NT$ 400-600</small>
+                <a href="https://share.google/m3mvi1ga9Rve2RwwT" target="_blank" class="btn btn-sm btn-coquette-outline">Google 地圖 📍</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <div class="card card-coquette h-100">
+            <img src="images/pic5.jpg" class="card-img-top" style="height: 250px; object-fit: cover;" alt="最推薦起司蜂蜜生火腿薄餅！！！">
+            <div class="card-body d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge badge-coquette">台北大安</span>
+                <span style="color: #c98288;" class="fw-bold">⭐ 4.5</span>
+              </div>
+              <h5 class="card-title fw-bold">東京。烟火気（昭和 酒食）</h5>
+              <p class="card-text text-muted small">超漂亮的餐酒館（最漂亮的那種）明太子奶油烏龍麵每桌必點，但私心最推薦的是起司蜂蜜生火腿薄餅！！一口咬下有蜂蜜的甜，搭配生火腿的鹹香以及巴薩米克醋的微酸，整體真的特別協調！！！</p>
+              <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center" style="border-color: #f7e6e7 !important;">
+                <small style="color: #8c6e6e;">均消：NT$ 600-1400</small>
+                <a href="https://maps.app.goo.gl/EA9NpChuqwhcyaNA8" target="_blank" class="btn btn-sm btn-coquette-outline">Google 地圖 📍</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row mt-5">
+      <div class="col-12">
+        <div class="card card-coquette p-4 text-center" style="background: linear-gradient(135deg, #fffdfb 0%, #faede8 100%);">
+          <h4 class="fw-bold mb-2" style="color: var(--coquette-pink-dark);">
+            ୨୧ 完整 Google Maps 美食地圖 ୨୧
+          </h4>
+          <p class="text-muted small mb-3">
+            更多小羊會再吃的好吃店都在裡面！！
+          </p>
+          <div class="d-flex justify-content-center">
+            <a href="https://maps.app.goo.gl/ZLqnFu2DxXs9BM7p9" target="_blank" class="btn btn-coquette px-4 py-2 shadow-sm">
+              📍 開啟小羊的 Google Maps 清單
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+    <section id="faq" style="background-color: #faf0eb;">
+      <div class="container" style="max-width: 800px;">
+        <div class="text-center mb-4">
+          <h2 class="section-title">୨୧ 小羊探店避坑指南 Q&A ୨୧</h2>
+          <div class="title-line"></div>
+          <p class="text-muted">出發去咪西前先看一下，才不會撲空喔！</p>
+        </div>
+
+        <div class="accordion" id="lambFaq">
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#a1">
+                🧁 去之前需要先預約訂位嗎？
+              </button>
+            </h2>
+            <div id="a1" class="accordion-collapse collapse show" data-bs-parent="#lambFaq">
+              <div class="accordion-body" style="color: #6b4f4f;">
+                上述提到的「有有1969」和「東京。烟火気（昭和 酒食）」都能透過線上或IG私訊預約～但「一晚」和「貳參咖啡」就須現場候位了！推薦提早到場，以免等到hangry喔～
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#a2">
+                🚗 附近好不好停車？有推薦的停車場嗎？
+              </button>
+            </h2>
+            <div id="a2" class="accordion-collapse collapse" data-bs-parent="#lambFaq">
+              <div class="accordion-body" style="color: #6b4f4f;">
+                「東京。烟火気（昭和 酒食）」對面有公有地下停車場，其餘的較適合騎機車，或者步行過去喔！
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 5. Form 表單（獨立置中） -->
+    <section id="recommend">
+      <div class="container">
+        <div class="text-center mb-5">
+          <h2 class="section-title">୨୧ 推薦你心中的天堂店家 ୨୧</h2>
+          <div class="title-line"></div>
+          <p class="text-muted">好吃的不要私藏！跟小羊分享你的私房名單吧</p>
+        </div>
+
+        <div class="row justify-content-center">
+          <div class="col-12 col-md-8 col-lg-6">
+            <div class="card card-coquette p-4 shadow-sm">
+              <h4 class="fw-bold mb-3 text-center" style="color: var(--coquette-pink-dark);">💌 投稿私房美食信箱</h4>
+              <form onsubmit="event.preventDefault();">
+                <div class="mb-3">
+                  <label class="form-label fw-semibold">你的小名 / 暱稱</label>
+                  <input type="text" class="form-control" style="border-color: var(--coquette-border); background-color: #fffdfb;" placeholder="例如：愛吃的小羊" required>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label fw-semibold">推薦餐廳名稱</label>
+                  <input type="text" class="form-control" style="border-color: var(--coquette-border); background-color: #fffdfb;" placeholder="請輸入店名" required>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label fw-semibold">必吃推薦理由 / 招牌菜色</label>
+                  <textarea class="form-control" rows="3" style="border-color: var(--coquette-border); background-color: #fffdfb;" placeholder="例如：這家店的草莓塔超新鮮，鮮奶油一點都不膩..."></textarea>
+                </div>
+                <button type="button" class="btn btn-coquette w-100 py-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#lambModal">
+                  寄出美食推薦信 ୨୧
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section id="map-section" style="background-color: #faf0eb;">
+      <div class="container" style="max-width: 900px;">
+        <div class="text-center mb-4">
+          <h2 class="section-title">୨୧ 小羊探店基地台 ୨୧</h2>
+          <div class="title-line"></div>
+          <p class="text-muted">＼＼＼本月新星！最新加入小羊會再吃清單的好夥伴／／／</p>
+        </div>
+
+        <div class="card card-coquette p-2" style="height: 420px;">
+          <iframe 
+            src="https://maps.app.goo.gl/Qht7Nhv9GxY1eJ538" 
+            width="100%" 
+            height="100%" 
+            style="border:0; border-radius: 12px;" 
+            allowfullscreen="" 
+            loading="lazy">
+          </iframe>
+        </div>
+      </div>
+    </section>
+
+    <div class="modal fade" id="lambModal" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow" style="background-color: #fffdfb; border-radius: 20px;">
+          <div class="modal-header text-white" style="background-color: var(--coquette-pink); border-top-left-radius: 20px; border-top-right-radius: 20px;">
+            <h5 class="modal-title fw-bold">୨୧ 投稿成功！ ୨୧</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body text-center py-4">
+            <h3 style="color: var(--coquette-pink-dark);" class="mb-3">💌</h3>
+            <h4 class="fw-bold mb-2" style="color: var(--coquette-text);">收到你的口袋名單啦！</h4>
+            <p class="text-muted">小羊已筆記～嚴肅試吃！！</p>
+          </div>
+          <div class="modal-footer border-0 justify-content-center pb-4">
+            <button type="button" class="btn btn-coquette px-4" data-bs-dismiss="modal">關閉視窗</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 頁尾 -->
+    <footer class="text-center py-4">
+      <small>© 2026 ☆小羊ㄉ超級美味地圖☆ ୨୧ All Rights Reserved.</small>
+    </footer>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-kenU1KFdBIe4zVF0s0G1M5b4hcpxyD9F7jL+jjXkk+Q2h455rYXK/7HAuoJl+0I4" crossorigin="anonymous"></script>
+  </body>
+</html>
