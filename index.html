@@ -996,14 +996,20 @@ restaurantForm.addEventListener("submit", async function(event) {
 });
 </script>
 
+
 <script>
-// 吃過打卡
+// 吃過打卡＋小羊美食家成就
 (function () {
   const key = 'meh-food-map-visited';
+  const achievementKey = 'meh-food-map-foodie-unlocked';
   const cards = document.querySelectorAll('#cards .card-coquette');
   const progress = document.getElementById('visitProgress');
   let visited = [];
-  try { visited = JSON.parse(localStorage.getItem(key)) || []; } catch (e) {}
+
+  try {
+    visited = JSON.parse(localStorage.getItem(key)) || [];
+  } catch (e) {}
+
   const buttons = [];
 
   function render() {
@@ -1013,28 +1019,63 @@ restaurantForm.addEventListener("submit", async function(event) {
       button.textContent = on ? '🍴吃過了' : '🍴吃過打卡';
       button.setAttribute('aria-pressed', String(on));
     });
+
     const count = buttons.filter(([, name]) => visited.includes(name)).length;
-    progress.textContent = count === buttons.length
-      ? '👑 全部解鎖！你是最懂小羊的美食家'
-      : `天堂清單已解鎖 ${count}／${buttons.length}`;
+    const complete = buttons.length > 0 && count === buttons.length;
+
+    if (progress) {
+      progress.textContent = complete
+        ? '👑 全部解鎖！你是最懂小羊的美食家！'
+        : `天堂清單已解鎖 ${count}／${buttons.length}`;
+    }
+
+    // 集滿時跳出成就彈窗；已解鎖就不重複跳
+    if (complete && localStorage.getItem(achievementKey) !== 'true') {
+      localStorage.setItem(achievementKey, 'true');
+
+      const modal = document.getElementById('foodieAchievementModal');
+      if (modal && window.bootstrap?.Modal) {
+        bootstrap.Modal.getOrCreateInstance(modal).show();
+      }
+    }
+
+    // 取消任一家打卡後，重新集滿時可以再次解鎖
+    if (!complete) {
+      localStorage.removeItem(achievementKey);
+    }
   }
 
   cards.forEach(card => {
-    const name = card.querySelector('.card-title').textContent.trim();
+    const title = card.querySelector('.card-title');
+    const body = card.querySelector('.card-body');
+    if (!title || !body) return;
+
+    const name = title.textContent.trim();
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'btn btn-coquette-outline visited-btn mt-2';
+
     button.addEventListener('click', () => {
-      visited = visited.includes(name) ? visited.filter(n => n !== name) : [...visited, name];
-      try { localStorage.setItem(key, JSON.stringify(visited)); } catch (e) {}
+      visited = visited.includes(name)
+        ? visited.filter(n => n !== name)
+        : [...visited, name];
+
+      try {
+        localStorage.setItem(key, JSON.stringify(visited));
+      } catch (e) {}
+
       render();
     });
-    card.querySelector('.card-body').appendChild(button);
+
+    body.appendChild(button);
     buttons.push([button, name]);
   });
+
   render();
 })();
 </script>
+
+
 
 <script>
 // 約飯邀請
@@ -1042,6 +1083,21 @@ restaurantForm.addEventListener("submit", async function(event) {
   const field = id => document.getElementById(id);
   const send = field('inviteSend');
   let invite = { name: '', url: '' };
+
+  // 使用者從 LINE 分享流程返回網站時，顯示提醒
+  function checkShareReturn() {
+    if (sessionStorage.getItem('meh-line-share-pending') === 'true') {
+      sessionStorage.removeItem('meh-line-share-pending');
+      alert('已返回 meh food map ♡ 記得確認 LINE 是否已按下傳送喔！');
+    }
+  }
+
+  window.addEventListener('pageshow', checkShareReturn);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      checkShareReturn();
+    }
+  });
 
   window.openInvite = function (name, url) {
     invite = { name, url };
@@ -1052,8 +1108,16 @@ restaurantForm.addEventListener("submit", async function(event) {
 
   send.addEventListener('click', async () => {
     const date = field('inviteDate').value;
-    const day = date ? new Date(date + 'T00:00').toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric', weekday: 'short' }) : '';
+    const day = date
+      ? new Date(date + 'T00:00').toLocaleDateString('zh-TW', {
+          month: 'numeric',
+          day: 'numeric',
+          weekday: 'short'
+        })
+      : '';
+
     const when = [day, field('inviteTime').value].filter(Boolean).join(' ');
+
     const text = [
       '★超級美食邀請函★',
       `我們去吃「${invite.name}」好不好？`,
@@ -1061,26 +1125,43 @@ restaurantForm.addEventListener("submit", async function(event) {
       field('inviteMsg').value.trim(),
       invite.url && `📍 ${invite.url}`
     ].filter(Boolean).join('\n');
+
+    // LINE 內建瀏覽器：改用 LINE 分享連結
+    if (/Line/i.test(navigator.userAgent)) {
+      sessionStorage.setItem('meh-line-share-pending', 'true');
+      window.location.href =
+        'https://line.me/R/share?text=' + encodeURIComponent(text);
+      return;
+    }
+
+    // Safari 等支援原生分享的瀏覽器
     try {
       if (navigator.share) {
         await navigator.share({ text });
+        send.textContent = '˚｡⋆分享流程已結束｡𖦹°';
       } else {
         await navigator.clipboard.writeText(text);
         send.textContent = '已複製，貼給朋友吧！';
       }
     } catch (error) {
-      if (error.name !== 'AbortError') window.prompt('複製這段邀請：', text);
+      if (error.name !== 'AbortError') {
+        window.prompt('複製這段邀請：', text);
+      }
     }
   });
 
+  // 每家推薦餐廳都加入分享按鈕
   document.querySelectorAll('#cards .card-coquette').forEach(card => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'btn btn-coquette mt-2';
     button.textContent = '分享';
+
     button.addEventListener('click', () => openInvite(
       card.querySelector('.card-title').textContent.trim(),
-      card.querySelector('.card-body a').getAttribute('href')));
+      card.querySelector('.card-body a').getAttribute('href')
+    ));
+
     card.querySelector('.card-body').appendChild(button);
   });
 })();
