@@ -649,11 +649,11 @@ img {
       </div>
 
       <div class="modal-body text-center py-5">
-        <div style="font-size:3rem;">🎀 🍰 🐑</div>
+        <div style="font-size:3rem;">★　★　★</div>
 
         <h3 class="fw-bold mt-3"
             style="color:var(--coquette-pink-dark);">
-          恭喜解鎖小羊美食家！
+          恭喜解鎖最懂小羊的美食家成就！
         </h3>
 
         <p class="text-muted mt-3">
@@ -661,14 +661,14 @@ img {
         </p>
 
         <div class="badge badge-coquette p-2">
-          ✧ 美食探索達人 ✧
+          ✧ 究極美食達人 ✧
         </div>
       </div>
 
       <div class="modal-footer justify-content-center">
         <button type="button" class="btn btn-coquette"
                 data-bs-dismiss="modal">
-          收下成就 ♡
+          ＼＼ 收下成就 ／／
         </button>
       </div>
 
@@ -708,7 +708,8 @@ img {
 
   const buttons = [];
 
-  function render() {
+  // allowAchievement 只有在使用者按下打卡按鈕時才會是 true
+  function render(allowAchievement = false) {
 
     buttons.forEach(function ([button, name]) {
       const isVisited = visited.includes(name);
@@ -734,16 +735,17 @@ img {
         : `天堂清單已解鎖 ${count}／${total}`;
     }
 
+    // 網頁初次載入只更新進度，不主動跳出成就視窗
     if (complete) {
 
-      if (localStorage.getItem(achievementKey) !== 'true') {
+      if (allowAchievement && localStorage.getItem(achievementKey) !== 'true') {
 
         if (modalElement && window.bootstrap?.Modal) {
           const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
           modal.show();
           localStorage.setItem(achievementKey, 'true');
         } else {
-          alert('🎀 恭喜解鎖小羊美食家！你已經吃完天堂清單的全部餐廳！');
+          alert('🎀 恭喜解鎖最懂小羊的美食家成就！你已經吃完天堂清單的全部餐廳！');
           localStorage.setItem(achievementKey, 'true');
         }
 
@@ -784,7 +786,7 @@ img {
         console.error('無法儲存吃過紀錄', error);
       }
 
-      render();
+      render(true);
 
     });
 
