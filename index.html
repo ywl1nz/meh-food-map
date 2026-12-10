@@ -3,6 +3,9 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍴</text></svg>">
+    <meta property="og:title" content="☆小羊ㄉ超級美味地圖☆">
+    <meta property="og:description" content="跟著小羊一起咪西咪西">
     <title>☆小羊ㄉ超級美味地圖☆｜meh food map</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
@@ -262,6 +265,14 @@ img {
     height: 110px;
   }
 }
+
+      .wheel-wrap { position:relative; width:min(340px,100%); margin:0 auto 20px; }
+      .wheel-wrap::before { content:""; position:absolute; top:-6px; left:50%; transform:translateX(-50%); z-index:2;
+        border-left:14px solid transparent; border-right:14px solid transparent; border-top:28px solid #a85d65; }
+      #wheel { display:block; width:100%; border-radius:50%; border:8px solid #fffdfb;
+        box-shadow:0 8px 24px rgba(168,93,101,.3); transition:transform 4s cubic-bezier(.15,.7,.1,1); }
+      @media (prefers-reduced-motion: reduce) { #wheel { transition:none; } }
+      .visited-btn.is-visited { background:#a85d65; border-color:#a85d65; color:#fff; }
     </style>
   </head>
 
@@ -351,8 +362,12 @@ img {
             </div>
           </div>
 
+          <div class="wheel-wrap">
+            <canvas id="wheel" width="680" height="680" role="img" aria-label="美食轉盤"></canvas>
+          </div>
+
           <button id="pickFoodBtn" class="btn btn-coquette px-4 py-2">
-            ☆幫我決定☆
+            ☆轉一下☆
           </button>
           <div id="pickerResult" class="mt-4" aria-live="polite"></div>
         </div>
@@ -366,6 +381,7 @@ img {
           <h2 class="section-title">୨୧ 小羊の天堂清單 ୨୧</h2>
           <div class="title-line"></div>
           <p class="text-muted">求求你悶一定要去吃...</p>
+          <p id="visitProgress" class="fw-bold" aria-live="polite"></p>
         </div>
 
         <!-- 新竹 -->
@@ -373,7 +389,7 @@ img {
         <div class="row g-4 mb-5">
 
           <div class="col-12 col-md-6">
-            <div class="card card-coquette h-100">
+            <div class="card card-coquette h-100" data-city="新竹" data-type="正餐">
               <img src="images/pic2.jpg" class="card-img-top" style="height:250px;object-fit:cover;" alt="松阪豬炒飯">
               <div class="card-body d-flex flex-column">
                 <span class="badge badge-coquette">新竹東區</span>
@@ -388,7 +404,7 @@ img {
           </div>
 
           <div class="col-12 col-md-6">
-            <div class="card card-coquette h-100">
+            <div class="card card-coquette h-100" data-city="新竹" data-type="甜點">
               <img src="images/pic3.jpg" class="card-img-top" style="height:250px;object-fit:cover;" alt="椪糖蛋糕">
               <div class="card-body d-flex flex-column">
                 <span class="badge badge-coquette">新竹東區</span>
@@ -403,7 +419,7 @@ img {
           </div>
 
           <div class="col-12 col-md-6">
-            <div class="card card-coquette h-100">
+            <div class="card card-coquette h-100" data-city="新竹" data-type="正餐">
               <img src="images/pic9.JPG" class="card-img-top" style="height:250px;object-fit:cover;" alt="綜合鍋燒烏龍麵">
               <div class="card-body d-flex flex-column">
                 <span class="badge badge-coquette">新竹東區</span>
@@ -423,7 +439,7 @@ img {
         <div class="row g-4">
 
           <div class="col-12 col-md-6">
-            <div class="card card-coquette h-100">
+            <div class="card card-coquette h-100" data-city="台北" data-type="正餐">
               <img src="images/pic4.jpg" class="card-img-top" style="height:250px;object-fit:cover;" alt="老皮嫩肉">
               <div class="card-body d-flex flex-column">
                 <span class="badge badge-coquette">台北中山</span>
@@ -438,7 +454,7 @@ img {
           </div>
 
           <div class="col-12 col-md-6">
-            <div class="card card-coquette h-100">
+            <div class="card card-coquette h-100" data-city="台北" data-type="餐酒館">
               <img src="images/pic5.jpg" class="card-img-top" style="height:250px;object-fit:cover;" alt="起司蜂蜜生火腿薄餅">
               <div class="card-body d-flex flex-column">
                 <span class="badge badge-coquette">台北大安</span>
@@ -453,7 +469,7 @@ img {
           </div>
 
           <div class="col-12 col-md-6">
-            <div class="card card-coquette h-100">
+            <div class="card card-coquette h-100" data-city="台北" data-type="正餐">
               <img src="images/pic8.JPG" class="card-img-top" style="height:250px;object-fit:cover;" alt="蒜味美乃滋漢堡和炙燒明太子漢堡">
               <div class="card-body d-flex flex-column">
                 <span class="badge badge-coquette">台北信義</span>
@@ -470,7 +486,7 @@ img {
 
         <div class="text-center mt-5">
           <a href="https://maps.app.goo.gl/ZLqnFu2DxXs9BM7p9" target="_blank" class="btn btn-coquette">
-            ‧˚₊☆開啟小羊的 Google Maps 清單.・°‧˚₊
+            ‧˚₊☆開啟更多小羊的 Google Maps 清單.・°‧˚₊
           </a>
         </div>
       </div>
@@ -603,6 +619,30 @@ img {
       </div>
     </div>
 
+    <!-- 約飯邀請卡 -->
+    <div class="modal fade" id="inviteModal" tabindex="-1" aria-labelledby="inviteTitle" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content card-coquette" style="transform:none;">
+          <div class="modal-header">
+            <h5 class="modal-title" id="inviteTitle">★超級美食邀請函★</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
+          </div>
+          <div class="modal-body">
+            <p class="fw-bold fs-5">我們去吃「<span id="inviteName"></span>」好不好？</p>
+            <label for="inviteDate" class="form-label">日期</label>
+            <input type="date" id="inviteDate" class="form-control mb-3">
+            <label for="inviteTime" class="form-label">時間</label>
+            <input type="time" id="inviteTime" class="form-control mb-3">
+            <label for="inviteMsg" class="form-label">想說的話（可不填）</label>
+            <input type="text" id="inviteMsg" class="form-control" maxlength="60" placeholder="一起吃好多好多飯吧！">
+          </div>
+          <div class="modal-footer justify-content-center">
+            <button type="button" class="btn btn-coquette" id="inviteSend">送出邀請</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <footer class="text-center py-4">
       <small>© 2026 ☆小羊ㄉ超級美味地圖☆ ୨୧ All Rights Reserved.</small>
     </footer>
@@ -627,18 +667,10 @@ img {
           const description = card.querySelector('.card-text');
 
           const area = badge ? badge.textContent.trim() : '';
-          const city = area.includes('新竹') ? '新竹' : '台北';
           const name = title ? title.textContent.trim() : '美食店家';
-
-          let type = '正餐';
-
-          if (/咖啡|蛋糕|甜點/.test(name + ' ' + (description?.textContent || ''))) {
-            type = '甜點';
-          }
-
-          if (/烟火気|餐酒/.test(name)) {
-            type = '約會餐廳';
-          }
+          const city = card.dataset.city || '未分類';
+          const type = card.dataset.type || '其他';
+          const mapUrl = card.querySelector('.card-body a')?.getAttribute('href') || '';
 
           return {
             name,
@@ -646,7 +678,8 @@ img {
             type,
             image: image ? image.getAttribute('src') : '',
             description: description ? description.textContent.trim() : '',
-            area
+            area,
+            mapUrl
           };
         }
 
@@ -672,7 +705,11 @@ img {
             return;
           }
 
-          saved.forEach(item => {
+          const current = restaurantCards.map(getRestaurantData);
+
+          saved.forEach(savedItem => {
+            // 以卡片上的最新資料為準，舊收藏也會有地圖連結
+            const item = current.find(c => c.name === savedItem.name) || savedItem;
             const col = document.createElement('div');
             col.className = 'col-6 col-md-3';
 
@@ -682,6 +719,7 @@ img {
                 <div class="p-3">
                   <div class="small text-muted mb-1">${item.city}・${item.type}</div>
                   <div class="fw-bold mb-2">${item.name}</div>
+                  ${item.mapUrl ? `<a href="${item.mapUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-coquette btn-sm w-100 mb-2">Google 地圖 📍</a>` : ''}
                   <button class="favorite-btn is-favorite remove-favorite" type="button" data-name="${item.name}">
                     ♥ 取消收藏
                   </button>
@@ -755,7 +793,66 @@ img {
           pickerCount.textContent = '餐廳資料庫尚未載入，請確認 meh-food-map-restaurants.js 已上傳。';
         }
 
-        document.getElementById('pickFoodBtn').addEventListener('click', () => {
+        const wheel = document.getElementById('wheel');
+        const spinBtn = document.getElementById('pickFoodBtn');
+        const citySelect = document.getElementById('pickerCity');
+        const typeSelect = document.getElementById('pickerType');
+        let angle = 0;
+
+        function getChoices() {
+          if (typeof allRestaurants === 'undefined' || !Array.isArray(allRestaurants)) return [];
+          const city = citySelect.value, category = typeSelect.value;
+          return allRestaurants.filter(item =>
+            (city === 'all' || item.city === city ||
+              (city === '其他縣市' && !['新竹', '台北', '台中', '台南', '未分類'].includes(item.city))) &&
+            (category === 'all' || String(item.category || '').includes(category)));
+        }
+
+        // 隨機取最多 8 家放上轉盤
+        function sample(list) {
+          const pool = [...list];
+          const picked = [];
+          while (pool.length && picked.length < 8) {
+            picked.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+          }
+          return picked;
+        }
+
+        function drawWheel(items) {
+          const ctx = wheel.getContext('2d');
+          const n = items.length || 1;
+          const step = Math.PI * 2 / n;
+          const colors = ['#f7dede', '#fffdfb', '#e9b8bc'];
+          ctx.clearRect(0, 0, 680, 680);
+          for (let i = 0; i < n; i++) {
+            ctx.save();
+            ctx.translate(340, 340);
+            ctx.rotate(-Math.PI / 2 + i * step);
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.arc(0, 0, 340, 0, step);
+            ctx.fillStyle = colors[(i === n - 1 && n % 3 === 1) ? 1 : i % 3];
+            ctx.fill();
+            ctx.rotate(step / 2);
+            const name = String(items[i] ? items[i].name : '沒有店家');
+            ctx.fillStyle = '#6b4f4f';
+            ctx.font = 'bold 28px sans-serif';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(name.length > 8 ? name.slice(0, 7) + '…' : name, 315, 0);
+            ctx.restore();
+          }
+        }
+
+        function preview() {
+          drawWheel(sample(getChoices()));
+          pickerResult.innerHTML = '';
+        }
+        citySelect.addEventListener('change', preview);
+        typeSelect.addEventListener('change', preview);
+        preview();
+
+        spinBtn.addEventListener('click', () => {
           const city = document.getElementById('pickerCity').value;
           const category = document.getElementById('pickerType').value;
 
@@ -764,25 +861,19 @@ img {
             return;
           }
 
-          const choices = allRestaurants.filter(item => {
-            const cityMatch =
-              city === 'all' ||
-              item.city === city ||
-              (city === '其他縣市' && !['新竹', '台北', '未分類'].includes(item.city));
-
-            const categoryMatch =
-              category === 'all' || item.category.includes(category);
-
-            return cityMatch && categoryMatch;
-          });
+          const choices = getChoices();
 
           if (!choices.length) {
+            drawWheel([]);
             pickerResult.innerHTML =
               '<p class="text-muted">這個條件目前沒有店家，可能還有餐廳尚未完成分類。換個選項再抽一次吧！</p>';
             return;
           }
 
-          const chosen = choices[Math.floor(Math.random() * choices.length)];
+          const slots = sample(choices);
+          const index = Math.floor(Math.random() * slots.length);
+          const chosen = slots[index];
+          drawWheel(slots);
           const safeName = escapeHtml(chosen.name || '命定餐廳');
           const safeCity = escapeHtml(chosen.city || '未分類');
           const safeCategory = escapeHtml(chosen.category || '其他／待分類');
@@ -791,7 +882,7 @@ img {
             : '';
           const safeMapUrl = /^https:\/\//i.test(chosen.mapUrl || '') ? chosen.mapUrl : '';
 
-          pickerResult.innerHTML = `
+          const resultHtml = `
             <div class="feature-result mx-auto feature-panel p-4" style="max-width:460px;">
               <div class="mb-2" style="font-size:1.8rem;">⋆｡𖦹°🍴⭒˚｡⋆ּ</div>
               <div class="badge badge-coquette mb-2">今日命定美食</div>
@@ -803,14 +894,26 @@ img {
                 ? `<a href="${safeMapUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-coquette">📍Google Maps</a>`
                 : '<p class="small text-muted">這家店目前沒有可用的 Google Maps 連結。</p>'}
               <div class="mt-3">
+                <button type="button" class="btn btn-coquette-outline btn-sm" id="shareBtn">🍴多一副餐具吧（分享給朋友）</button>
                 <button type="button" class="btn btn-coquette-outline btn-sm" id="pickAgainBtn">再抽一次 </button>
               </div>
             </div>
           `;
 
-          document.getElementById('pickAgainBtn').addEventListener('click', () => {
-            document.getElementById('pickFoodBtn').click();
-          });
+          function showResult() {
+            spinBtn.disabled = citySelect.disabled = typeSelect.disabled = false;
+            pickerResult.innerHTML = resultHtml;
+            document.getElementById('pickAgainBtn').addEventListener('click', () => spinBtn.click());
+            document.getElementById('shareBtn').addEventListener('click', () => openInvite(chosen.name, safeMapUrl));
+          }
+
+          spinBtn.disabled = citySelect.disabled = typeSelect.disabled = true;
+          pickerResult.innerHTML = '<p class="text-muted">轉轉轉⋯</p>';
+          const target = 360 - (index + 0.5) * 360 / slots.length;
+          angle += 1800 + ((target - angle % 360) + 360) % 360;
+          wheel.style.transform = `rotate(${angle}deg)`;
+          const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          setTimeout(showResult, still ? 0 : 4100);
         });
 
         function escapeHtml(value) {
@@ -849,7 +952,7 @@ restaurantForm.addEventListener("submit", async function(event) {
   }
 
   submitButton.disabled = true;
-  submitButton.textContent = "投稿傳送中⋯⋯";
+  submitButton.textContent = "投稿傳送中⋯";
 
   const formData = new URLSearchParams();
   formData.append("nickname", nickname);
@@ -857,11 +960,15 @@ restaurantForm.addEventListener("submit", async function(event) {
   formData.append("reason", reason);
 
   try {
-    await fetch(scriptURL, {
+    const response = await fetch(scriptURL, {
       method: "POST",
-      mode: "no-cors",
       body: formData
     });
+    const reply = await response.text();
+    // Google Script 出錯時常回傳 HTML 錯誤頁，狀態碼仍可能是 200
+    if (!response.ok || /<html|"(result|status)"\s*:\s*"error"|"success"\s*:\s*false/i.test(reply)) {
+      throw new Error(reply.slice(0, 200));
+    }
 
     restaurantForm.reset();
 
@@ -871,7 +978,7 @@ restaurantForm.addEventListener("submit", async function(event) {
     modal.show();
 
   } catch (error) {
-    alert("投稿傳送失敗，請稍後再試一次！");
+    alert("沒辦法確認投稿有沒有送到，內容還保留著，請稍後再試一次！");
     console.error(error);
 
   } finally {
@@ -879,6 +986,96 @@ restaurantForm.addEventListener("submit", async function(event) {
     submitButton.textContent = "寄出美食推薦信 ୨୧";
   }
 });
+</script>
+
+<script>
+// 吃過打卡
+(function () {
+  const key = 'meh-food-map-visited';
+  const cards = document.querySelectorAll('#cards .card-coquette');
+  const progress = document.getElementById('visitProgress');
+  let visited = [];
+  try { visited = JSON.parse(localStorage.getItem(key)) || []; } catch (e) {}
+  const buttons = [];
+
+  function render() {
+    buttons.forEach(([button, name]) => {
+      const on = visited.includes(name);
+      button.classList.toggle('is-visited', on);
+      button.textContent = on ? '🍴吃過了' : '🍴吃過打卡';
+      button.setAttribute('aria-pressed', String(on));
+    });
+    const count = buttons.filter(([, name]) => visited.includes(name)).length;
+    progress.textContent = count === buttons.length
+      ? '👑 全部解鎖！你是最懂小羊的美食家'
+      : `天堂清單已解鎖 ${count}／${buttons.length}`;
+  }
+
+  cards.forEach(card => {
+    const name = card.querySelector('.card-title').textContent.trim();
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn btn-coquette-outline visited-btn mt-2';
+    button.addEventListener('click', () => {
+      visited = visited.includes(name) ? visited.filter(n => n !== name) : [...visited, name];
+      try { localStorage.setItem(key, JSON.stringify(visited)); } catch (e) {}
+      render();
+    });
+    card.querySelector('.card-body').appendChild(button);
+    buttons.push([button, name]);
+  });
+  render();
+})();
+</script>
+
+<script>
+// 約飯邀請
+(function () {
+  const field = id => document.getElementById(id);
+  const send = field('inviteSend');
+  let invite = { name: '', url: '' };
+
+  window.openInvite = function (name, url) {
+    invite = { name, url };
+    field('inviteName').textContent = name;
+    send.textContent = '送出邀請';
+    bootstrap.Modal.getOrCreateInstance(field('inviteModal')).show();
+  };
+
+  send.addEventListener('click', async () => {
+    const date = field('inviteDate').value;
+    const day = date ? new Date(date + 'T00:00').toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric', weekday: 'short' }) : '';
+    const when = [day, field('inviteTime').value].filter(Boolean).join(' ');
+    const text = [
+      '★超級美食邀請函★',
+      `我們去吃「${invite.name}」好不好？`,
+      when && `📅 ${when}`,
+      field('inviteMsg').value.trim(),
+      invite.url && `📍 ${invite.url}`
+    ].filter(Boolean).join('\n');
+    try {
+      if (navigator.share) {
+        await navigator.share({ text });
+      } else {
+        await navigator.clipboard.writeText(text);
+        send.textContent = '已複製，貼給朋友吧！';
+      }
+    } catch (error) {
+      if (error.name !== 'AbortError') window.prompt('複製這段邀請：', text);
+    }
+  });
+
+  document.querySelectorAll('#cards .card-coquette').forEach(card => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn btn-coquette mt-2';
+    button.textContent = '分享';
+    button.addEventListener('click', () => openInvite(
+      card.querySelector('.card-title').textContent.trim(),
+      card.querySelector('.card-body a').getAttribute('href')));
+    card.querySelector('.card-body').appendChild(button);
+  });
+})();
 </script>
 
   </body>
