@@ -627,6 +627,177 @@ img {
       </div>
     </div>
 
+
+<!-- ================================= -->
+<!-- 小羊美食家成就彈窗 -->
+<!-- ================================= -->
+
+<div class="modal fade" id="foodieAchievementModal"
+     tabindex="-1"
+     aria-labelledby="foodieAchievementTitle"
+     aria-hidden="true">
+
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow"
+         style="background:#fffdfb;border-radius:20px;overflow:hidden;">
+
+      <div class="modal-header text-white justify-content-center"
+           style="background:var(--coquette-pink);">
+        <h5 class="modal-title" id="foodieAchievementTitle">
+          ୨୧ 成就解鎖 ୨୧
+        </h5>
+      </div>
+
+      <div class="modal-body text-center py-5">
+        <div style="font-size:3rem;">🎀 🍰 🐑</div>
+
+        <h3 class="fw-bold mt-3"
+            style="color:var(--coquette-pink-dark);">
+          恭喜解鎖小羊美食家！
+        </h3>
+
+        <p class="text-muted mt-3">
+          天堂清單的 6 家餐廳，你全部都吃過啦！
+        </p>
+
+        <div class="badge badge-coquette p-2">
+          ✧ 美食探索達人 ✧
+        </div>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button type="button" class="btn btn-coquette"
+                data-bs-dismiss="modal">
+          收下成就 ♡
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<!-- ================================= -->
+<!-- 吃過打卡＋小羊美食家成就 -->
+<!-- ================================= -->
+
+<script>
+(function () {
+
+  const visitedKey = 'meh-food-map-visited';
+  const achievementKey = 'meh-food-map-foodie-unlocked-v2';
+
+  const cards = document.querySelectorAll(
+    '#cards .card-coquette'
+  );
+
+  const progress = document.getElementById('visitProgress');
+
+  const modalElement = document.getElementById(
+    'foodieAchievementModal'
+  );
+
+  let visited = [];
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(visitedKey));
+    visited = Array.isArray(saved) ? saved : [];
+  } catch (error) {
+    visited = [];
+  }
+
+  const buttons = [];
+
+  function render() {
+
+    buttons.forEach(function ([button, name]) {
+      const isVisited = visited.includes(name);
+
+      button.classList.toggle('is-visited', isVisited);
+      button.textContent = isVisited
+        ? '🍴 吃過了'
+        : '🍴 吃過打卡';
+
+      button.setAttribute('aria-pressed', String(isVisited));
+    });
+
+    const count = buttons.filter(function ([, name]) {
+      return visited.includes(name);
+    }).length;
+
+    const total = buttons.length;
+    const complete = total > 0 && count === total;
+
+    if (progress) {
+      progress.textContent = complete
+        ? '👑 全部解鎖！你是最懂小羊的美食家！'
+        : `天堂清單已解鎖 ${count}／${total}`;
+    }
+
+    if (complete) {
+
+      if (localStorage.getItem(achievementKey) !== 'true') {
+
+        if (modalElement && window.bootstrap?.Modal) {
+          const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+          modal.show();
+          localStorage.setItem(achievementKey, 'true');
+        } else {
+          alert('🎀 恭喜解鎖小羊美食家！你已經吃完天堂清單的全部餐廳！');
+          localStorage.setItem(achievementKey, 'true');
+        }
+
+      }
+
+    } else {
+      localStorage.removeItem(achievementKey);
+    }
+
+  }
+
+  cards.forEach(function (card) {
+
+    const title = card.querySelector('.card-title');
+    const body = card.querySelector('.card-body');
+
+    if (!title || !body) return;
+
+    const name = title.textContent.trim();
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn btn-coquette-outline visited-btn mt-2';
+
+    button.addEventListener('click', function () {
+
+      if (visited.includes(name)) {
+        visited = visited.filter(function (item) {
+          return item !== name;
+        });
+      } else {
+        visited.push(name);
+      }
+
+      try {
+        localStorage.setItem(visitedKey, JSON.stringify(visited));
+      } catch (error) {
+        console.error('無法儲存吃過紀錄', error);
+      }
+
+      render();
+
+    });
+
+    body.appendChild(button);
+    buttons.push([button, name]);
+
+  });
+
+  render();
+
+})();
+</script>
+
     <!-- 約飯邀請卡 -->
     <div class="modal fade" id="inviteModal" tabindex="-1" aria-labelledby="inviteTitle" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered">
@@ -761,7 +932,7 @@ img {
             const active = names.has(data.name);
 
             button.classList.toggle('is-favorite', active);
-            button.textContent = active ? '♥ 已收藏' : '♡ 收藏這家';
+            button.textContent = active ? '♥ 已收藏' : '♡ 收藏';
             button.setAttribute('aria-pressed', String(active));
           });
         }
@@ -997,83 +1168,7 @@ restaurantForm.addEventListener("submit", async function(event) {
 </script>
 
 
-<script>
-// 吃過打卡＋小羊美食家成就
-(function () {
-  const key = 'meh-food-map-visited';
-  const achievementKey = 'meh-food-map-foodie-unlocked';
-  const cards = document.querySelectorAll('#cards .card-coquette');
-  const progress = document.getElementById('visitProgress');
-  let visited = [];
 
-  try {
-    visited = JSON.parse(localStorage.getItem(key)) || [];
-  } catch (e) {}
-
-  const buttons = [];
-
-  function render() {
-    buttons.forEach(([button, name]) => {
-      const on = visited.includes(name);
-      button.classList.toggle('is-visited', on);
-      button.textContent = on ? '🍴吃過了' : '🍴吃過打卡';
-      button.setAttribute('aria-pressed', String(on));
-    });
-
-    const count = buttons.filter(([, name]) => visited.includes(name)).length;
-    const complete = buttons.length > 0 && count === buttons.length;
-
-    if (progress) {
-      progress.textContent = complete
-        ? '👑 全部解鎖！你是最懂小羊的美食家！'
-        : `天堂清單已解鎖 ${count}／${buttons.length}`;
-    }
-
-    // 集滿時跳出成就彈窗；已解鎖就不重複跳
-    if (complete && localStorage.getItem(achievementKey) !== 'true') {
-      localStorage.setItem(achievementKey, 'true');
-
-      const modal = document.getElementById('foodieAchievementModal');
-      if (modal && window.bootstrap?.Modal) {
-        bootstrap.Modal.getOrCreateInstance(modal).show();
-      }
-    }
-
-    // 取消任一家打卡後，重新集滿時可以再次解鎖
-    if (!complete) {
-      localStorage.removeItem(achievementKey);
-    }
-  }
-
-  cards.forEach(card => {
-    const title = card.querySelector('.card-title');
-    const body = card.querySelector('.card-body');
-    if (!title || !body) return;
-
-    const name = title.textContent.trim();
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'btn btn-coquette-outline visited-btn mt-2';
-
-    button.addEventListener('click', () => {
-      visited = visited.includes(name)
-        ? visited.filter(n => n !== name)
-        : [...visited, name];
-
-      try {
-        localStorage.setItem(key, JSON.stringify(visited));
-      } catch (e) {}
-
-      render();
-    });
-
-    body.appendChild(button);
-    buttons.push([button, name]);
-  });
-
-  render();
-})();
-</script>
 
 
 
